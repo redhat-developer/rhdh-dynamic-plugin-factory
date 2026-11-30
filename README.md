@@ -59,6 +59,7 @@ A comprehensive tool for building and exporting dynamic plugins for Red Hat Deve
     - [Plugin Export Fails Entry Point Validation Check](#plugin-export-fails-entry-point-validation-check)
   - [Local Development \& Contributing](#local-development--contributing)
   - [Resources](#resources)
+  - [Reporting Issues](#reporting-issues)
 
 ## Overview
 
@@ -811,3 +812,7 @@ For users who want to run the factory locally without containers or contribute t
 ## Resources
 
 To learn more about how dynamic plugins work refer to the [dynamic plugins documentation](https://github.com/redhat-developer/rhdh/blob/main/docs/dynamic-plugins/index.md) in the RHDH Repository
+
+## Reporting Issues
+
+Report bugs in the [Red Hat Developer Hub Bugs Jira project (RHDHBUGS)](https://redhat.atlassian.net/projects/RHDHBUGS/summary).
