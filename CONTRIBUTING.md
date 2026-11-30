@@ -486,11 +486,9 @@ git pull upstream main
 git branch -d feature/my-new-feature
 ```
 
-## Getting Help
+## Reporting Issues
 
-- **Issues**: Search existing [GitHub Issues](https://github.com/redhat-developer/rhdh-dynamic-plugin-factory/issues) or create a new one
-- **Discussions**: Join the conversation in [GitHub Discussions](https://github.com/redhat-developer/rhdh-dynamic-plugin-factory/discussions)
-- **Documentation**: Check the [README.md](./README.md) and example configurations
+Report bugs in the [Red Hat Developer Hub Bugs Jira project (RHDHBUGS)](https://redhat.atlassian.net/projects/RHDHBUGS/summary).
 
 ## License
 
