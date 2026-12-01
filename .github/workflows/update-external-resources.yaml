@@ -6,9 +6,9 @@ on:
   workflow_dispatch:
     inputs:
       rhdh-ref:
-        description: 'Branch/ref for rhdh (e.g., main, release-1.9)'
+        description: 'RHDH branch or tag to sync (blank uses resources/metadata.json)'
         required: false
-        default: 'main'
+        default: ''
 
 permissions:
   contents: write
@@ -28,9 +28,32 @@ jobs:
           METADATA_FILE: resources/metadata.json
         run: |
           echo "scripts_hash=$(jq -r '."export-util-script-hash"' "$METADATA_FILE")" >> "$GITHUB_OUTPUT"
+          echo "rhdh_ref=$(jq -r '."rhdh-ref"' "$METADATA_FILE")" >> "$GITHUB_OUTPUT"
           echo "rhdh_hash=$(jq -r '."rhdh-hash"' "$METADATA_FILE")" >> "$GITHUB_OUTPUT"
 
+      - name: Resolve RHDH ref
+        id: rhdh_ref
+        shell: bash
+        env:
+          REQUESTED_REF: ${{ inputs.rhdh-ref }}
+          PINNED_REF: ${{ steps.metadata.outputs.rhdh_ref }}
+        run: |
+          REF="${REQUESTED_REF:-$PINNED_REF}"
+          if [[ -z "$REF" || "$REF" == "null" ]]; then
+            echo "::error::No RHDH ref was provided or recorded in resources/metadata.json"
+            exit 1
+          fi
+          echo "ref=$REF" >> "$GITHUB_OUTPUT"
+          if [[ "$REF" != "$PINNED_REF" ]]; then
+            echo "changed=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "changed=false" >> "$GITHUB_OUTPUT"
+          fi
+
       - name: Sync export-utils scripts
+        # export-utils has no release branches; avoid bringing a newer CLI contract
+        # into a release-specific factory branch.
+        if: steps.metadata.outputs.rhdh_ref == 'main'
         id: sync-scripts
         uses: ./.github/actions/sync-external-files
         with:
@@ -39,19 +62,21 @@ jobs:
           files: |
             override-sources/override-sources.sh:scripts/override-sources.sh
             export-dynamic/export-dynamic.sh:scripts/export-workspace.sh
+            export-dynamic/pack-dist-dynamic.sh:scripts/pack-dist-dynamic.sh
+            export-dynamic/validate-plugin-payload.sh:scripts/validate-plugin-payload.sh
 
       - name: Sync RHDH yarn.lock
         id: sync-rhdh
         uses: ./.github/actions/sync-external-files
         with:
           repository: redhat-developer/rhdh
-          ref: ${{ inputs.rhdh-ref || 'main' }}
+          ref: ${{ steps.rhdh_ref.outputs.ref }}
           current-hash: ${{ steps.metadata.outputs.rhdh_hash }}
           files: |
             yarn.lock:resources/rhdh/yarn.lock
 
       - name: Update metadata and create PR
-        if: steps.sync-scripts.outputs.changes_detected == 'true' || steps.sync-rhdh.outputs.changes_detected == 'true'
+        if: steps.sync-scripts.outputs.changes_detected == 'true' || steps.sync-rhdh.outputs.changes_detected == 'true' || steps.rhdh_ref.outputs.changed == 'true'
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           SCRIPTS_HASH: ${{ steps.sync-scripts.outputs.commit_hash }}
@@ -60,7 +85,11 @@ jobs:
           RHDH_OLD_HASH: ${{ steps.metadata.outputs.rhdh_hash }}
           SCRIPTS_CHANGED: ${{ steps.sync-scripts.outputs.changes_detected }}
           RHDH_CHANGED: ${{ steps.sync-rhdh.outputs.changes_detected }}
+          RHDH_REF: ${{ steps.rhdh_ref.outputs.ref }}
+          RHDH_OLD_REF: ${{ steps.metadata.outputs.rhdh_ref }}
+          RHDH_REF_CHANGED: ${{ steps.rhdh_ref.outputs.changed }}
           METADATA_FILE: "resources/metadata.json"
+          BASE_BRANCH: ${{ github.ref_name }}
         run: |
           TMP=$(mktemp)
           if [[ "$SCRIPTS_CHANGED" == "true" ]]; then
@@ -69,16 +98,16 @@ jobs:
               && mv "$TMP" "$METADATA_FILE"
           fi
 
-          if [[ "$RHDH_CHANGED" == "true" ]]; then
-            jq --arg hash "$RHDH_HASH" \
-              '."rhdh-hash" = $hash' "$METADATA_FILE" > "$TMP" \
+          if [[ "$RHDH_CHANGED" == "true" || "$RHDH_REF_CHANGED" == "true" ]]; then
+            jq --arg hash "$RHDH_HASH" --arg ref "$RHDH_REF" \
+              '."rhdh-hash" = $hash | ."rhdh-ref" = $ref' "$METADATA_FILE" > "$TMP" \
               && mv "$TMP" "$METADATA_FILE"
           fi
 
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
 
-          BRANCH="auto/update-external-resources"
+          BRANCH="auto/update-external-resources-${BASE_BRANCH//\//-}"
           git checkout -B "$BRANCH"
           git add -A
 
@@ -91,6 +120,10 @@ jobs:
           if [[ "$RHDH_CHANGED" == "true" ]]; then
             COMMIT_CHANGES="${COMMIT_CHANGES}- rhdh yarn.lock (${RHDH_OLD_HASH:0:7} -> ${RHDH_HASH:0:7})"$'\n'
             PR_CHANGES="${PR_CHANGES}- **rhdh** yarn.lock: [\`${RHDH_OLD_HASH:0:7}\`](https://github.com/redhat-developer/rhdh/commit/${RHDH_OLD_HASH}) -> [\`${RHDH_HASH:0:7}\`](https://github.com/redhat-developer/rhdh/commit/${RHDH_HASH})"$'\n'
+          fi
+          if [[ "$RHDH_REF_CHANGED" == "true" ]]; then
+            COMMIT_CHANGES="${COMMIT_CHANGES}- rhdh ref (${RHDH_OLD_REF} -> ${RHDH_REF})"$'\n'
+            PR_CHANGES="${PR_CHANGES}- **rhdh ref**: \`${RHDH_OLD_REF}\` -> \`${RHDH_REF}\`"$'\n'
           fi
 
           git commit -m "$(cat <<EOF
@@ -121,6 +154,6 @@ jobs:
           ${PR_CHANGES}
           EOF
               )" \
-              --base main \
+              --base "$BASE_BRANCH" \
               --head "$BRANCH"
           fi
