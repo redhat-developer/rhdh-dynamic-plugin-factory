@@ -110,5 +110,4 @@ REGISTRY_INSECURE="false"
 
 - Review the [TODO example](../example-config-todo/) for a simpler use case with custom scalprum-config
 - Try the [Toolbox example](../example-config-toolbox/) to learn about patches and backend modules
-- Try the [AWS ECS example](../example-config-aws-ecs/) to learn about patches and embed packages
 - Read the [main README](../../README.md) for more configuration options

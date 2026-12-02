@@ -208,7 +208,6 @@ rhdh-dynamic-plugin-factory/
 ├── examples/                    # Example configuration sets
 │   ├── example-config-todo/
 │   ├── example-config-gitlab/
-│   ├── example-config-aws-ecs/
 │   ├── example-config-backstage-devtools/
 │   ├── example-config-toolbox/
 │   ├── example-config-usage-statistics/

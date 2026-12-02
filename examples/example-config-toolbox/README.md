@@ -145,7 +145,6 @@ REGISTRY_INSECURE="false"
 
 ## Next Steps
 
-- Try the [AWS ECS example](../example-config-aws-ecs/) to learn about embed packages
 - Try the [GitLab example](../example-config-gitlab/) to learn about overlays
 - Review the [TODO example](../example-config-todo/) for a simpler use case
 - Read the [main README](../../README.md) for more configuration options

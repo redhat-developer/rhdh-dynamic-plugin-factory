@@ -206,19 +206,17 @@ When the config directory contains subdirectories with `source.json` files, the 
 │   │   ├── plugins-list.yaml                 # Plugins to build for this workspace
 │   │   ├── .env                              # Optional: Workspace-specific env overrides
 │   │   └── patches/                          # Optional: Patches for this workspace
-│   └── aws-ecs/                              # Workspace "aws-ecs"
+│   └── announcements/                        # Workspace "announcements"
 │       ├── source.json
 │       ├── plugins-list.yaml
-│       └── patches/
 ├── source/                                   # Source code location (--repo-path)
 │   ├── .clones/                              # Bare clones (one per unique repo URL)
-│   │   ├── backstage-plugins-for-aws/        
-│   │   └── community-plugins/               
+│   │   └── community-plugins/
 │   ├── todo/                                 # Worktree for "todo" workspace
-│   └── aws-ecs/                              # Worktree for "aws-ecs" workspace
+│   └── announcements/                        # Worktree for "announcements" workspace
 └── outputs/                                  # Build output directory (--output-dir)
     ├── todo/                                 # Outputs for "todo" workspace
-    └── aws-ecs/                              # Outputs for "aws-ecs" workspace
+    └── announcements/                        # Outputs for "announcements" workspace
 ```
 
 Note: `source/` in this case refers to the default source code location if not provided by `--repo-path` and is not to be mistaken with the workspace containing the plugins to export. Refer to [Key Terminology](#--workspace-path-vs---repo-path) for more details.
@@ -405,7 +403,7 @@ config/
 
 Patches are applied using the `override-sources.sh` script before building.
 
-See the [AWS ECS plugin example config](./examples/example-config-aws-ecs/README.md) for an example on how patches are applied
+See the [Toolbox plugin example config](./examples/example-config-toolbox/README.md) for an example of applying a patch.
 
 #### Overlays Directory (`config/<path-to-plugin-root-with-respect-to-workspace>/overlays/`)
 
@@ -623,11 +621,11 @@ In multi-workspace mode, the `--output-dir` directory will be partitioned into s
 
 ```bash
 outputs
-├── aws-ecs
-│   ├── aws-amazon-ecs-plugin-for-backstage-backend-dynamic-0.9.0.tgz
-│   ├── aws-amazon-ecs-plugin-for-backstage-backend-dynamic-0.9.0.tgz.integrity
-│   ├── aws-amazon-ecs-plugin-for-backstage-dynamic-0.6.2.tgz
-│   └── aws-amazon-ecs-plugin-for-backstage-dynamic-0.6.2.tgz.integrity
+├── announcements
+│   ├── backstage-community-plugin-announcements-backend-dynamic-X.Y.Z.tgz
+│   ├── backstage-community-plugin-announcements-backend-dynamic-X.Y.Z.tgz.integrity
+│   ├── backstage-community-plugin-announcements-dynamic-X.Y.Z.tgz
+│   └── backstage-community-plugin-announcements-dynamic-X.Y.Z.tgz.integrity
 └── todo
     ├── backstage-community-plugin-todo-backend-dynamic-0.15.0.tgz
     ├── backstage-community-plugin-todo-backend-dynamic-0.15.0.tgz.integrity
@@ -653,7 +651,6 @@ The `examples` directory contains ready-to-use configuration examples demonstrat
 | ---------------------- | ------------------------------------------------------------- | --------------------------------------------------------------------- |
 | **TODO**               | Basic single-workspace with custom scalprum-config            | [View README](./examples/example-config-todo/README.md)               |
 | **GitLab**             | Overlays for non Backstage Community Plugins workspace format | [View README](./examples/example-config-gitlab/README.md)             |
-| **AWS ECS**            | Patches and embed packages in plugins-list.yaml               | [View README](./examples/example-config-aws-ecs/README.md)            |
 | **Backstage DevTools** | DevTools plugins from the main Backstage repository           | [View README](./examples/example-config-backstage-devtools/README.md) |
 | **Toolbox**            | Toolbox plugins with patches and a backend module             | [View README](./examples/example-config-toolbox/README.md)            |
 | **Usage Statistics**   | Usage Statistics plugins from a third-party repository        | [View README](./examples/example-config-usage-statistics/README.md)   |
