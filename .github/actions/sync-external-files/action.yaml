@@ -13,7 +13,7 @@ inputs:
     description: 'Newline-separated list of source-path:destination-path file mappings'
     required: true
   current-hash:
-    description: 'Previously tracked commit hash. If provided and matches the remote HEAD, the clone and diff are skipped entirely.'
+    description: 'Previously tracked commit hash. A matching remote HEAD skips the clone when every mapped destination exists.'
     required: false
     default: ''
 
@@ -40,6 +40,23 @@ runs:
         set -euo pipefail
 
         REPO_URL="https://github.com/${INPUT_REPOSITORY}.git"
+        ONLY_MISSING_DESTINATIONS=false
+
+        # Parse mappings before the hash check so a newly added destination
+        # still gets copied when the upstream commit has not changed.
+        SOURCE_FILES=()
+        DEST_FILES=()
+        while IFS= read -r mapping; do
+          mapping=$(echo "$mapping" | xargs)
+          [[ -z "$mapping" ]] && continue
+          SOURCE_FILES+=("${mapping%%:*}")
+          DEST_FILES+=("${mapping#*:}")
+        done <<< "$INPUT_FILES"
+
+        if [[ ${#SOURCE_FILES[@]} -eq 0 ]]; then
+          echo "Error: No file mappings provided"
+          exit 1
+        fi
 
         if [[ -n "$INPUT_CURRENT_HASH" ]]; then
           echo "::group::Check remote HEAD for ${INPUT_REPOSITORY}@${INPUT_REF}"
@@ -52,30 +69,28 @@ runs:
           echo "::endgroup::"
 
           if [[ "$REMOTE_HASH" == "$INPUT_CURRENT_HASH" ]]; then
-            echo "Remote hash unchanged - skipping clone and sync"
-            echo "commit_hash=${INPUT_CURRENT_HASH}" >> "$GITHUB_OUTPUT"
-            echo "changes_detected=false" >> "$GITHUB_OUTPUT"
-            exit 0
+            MISSING_DESTINATIONS=false
+            for dest in "${DEST_FILES[@]}"; do
+              if [[ ! -f "$dest" ]]; then
+                echo "Mapped destination missing: ${dest}"
+                MISSING_DESTINATIONS=true
+              fi
+            done
+            if [[ "$MISSING_DESTINATIONS" == "false" ]]; then
+              echo "Remote hash unchanged - skipping clone and sync"
+              echo "commit_hash=${INPUT_CURRENT_HASH}" >> "$GITHUB_OUTPUT"
+              echo "changes_detected=false" >> "$GITHUB_OUTPUT"
+              exit 0
+            fi
+            echo "Remote hash unchanged, but mapped files are missing - proceeding with sync"
+            ONLY_MISSING_DESTINATIONS=true
+          else
+            echo "Remote hash differs - proceeding with sync"
           fi
-          echo "Remote hash differs - proceeding with sync"
         fi
 
         CLONE_DIR=$(mktemp -d)
         trap "rm -rf '$CLONE_DIR'" EXIT
-
-        # Parse source file paths from mappings for sparse checkout
-        SOURCE_FILES=()
-        while IFS= read -r mapping; do
-          mapping=$(echo "$mapping" | xargs)
-          [[ -z "$mapping" ]] && continue
-          src="${mapping%%:*}"
-          SOURCE_FILES+=("$src")
-        done <<< "$INPUT_FILES"
-
-        if [[ ${#SOURCE_FILES[@]} -eq 0 ]]; then
-          echo "Error: No file mappings provided"
-          exit 1
-        fi
 
         echo "::group::Sparse clone ${INPUT_REPOSITORY}@${INPUT_REF}"
         git clone --depth 1 --branch "$INPUT_REF" --filter=blob:none --no-checkout \
@@ -103,9 +118,14 @@ runs:
           dest="${mapping#*:}"
           src_full="${CLONE_DIR}/${src}"
 
-          if [[ ! -f "$src_full" ]]; then
-            echo "::warning::Source file not found: ${src}"
+          if [[ "$ONLY_MISSING_DESTINATIONS" == "true" && -f "$dest" ]]; then
+            echo "Remote hash unchanged - keeping existing destination: ${dest}"
             continue
+          fi
+
+          if [[ ! -f "$src_full" ]]; then
+            echo "::error::Source file not found: ${src}"
+            exit 1
           fi
 
           if [[ ! -f "$dest" ]] || ! diff -q "$src_full" "$dest" > /dev/null 2>&1; then
