@@ -1,4 +1,4 @@
-FROM registry.access.redhat.com/ubi9/nodejs-24-minimal:9.9-1795226960
+FROM registry.access.redhat.com/ubi9/nodejs-24-minimal:9.9-1796319432
 
 # Runtime requirements and usage documentation
 LABEL description="RHDH Dynamic Plugin Factory - Build and package Backstage plugins" \
