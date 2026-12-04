@@ -69,7 +69,7 @@ podman run --rm -it \
   -v ./examples/example-config-gitlab:/config:z \
   -v ./outputs:/outputs:z \
   -v ./source:/source:z \
-  quay.io/rhdh-community/dynamic-plugins-factory:latest \
+  quay.io/rhdh-community/dynamic-plugins-factory:2.1 \
 ```
 
 Note: `workspace-path` is set to `.` in the `source.json` because this repository does not follow the backstage community plugins (BCP) repository structure where there are multiple yarn workspaces. Instead the plugins are stored in the main workspace, so root of the workspace is also the root of the repository in this example.

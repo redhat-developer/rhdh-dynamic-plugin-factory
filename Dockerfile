@@ -2,7 +2,7 @@ FROM registry.access.redhat.com/ubi10/nodejs-24-minimal:10.3-1796253090
 
 # Runtime requirements and usage documentation
 LABEL description="RHDH Dynamic Plugin Factory - Build and package Backstage plugins" \
-      usage="podman run --rm -it --device /dev/fuse -v ./config:/config:z -v ./workspace:/workspace:z -v ./outputs:/outputs:z IMAGE_NAME" \
+      usage="podman run --rm -it --device /dev/fuse -v ./config:/config:z -v ./source:/source:z -v ./outputs:/outputs:z IMAGE_NAME" \
       io.podman.annotations.device="/dev/fuse" \
       io.podman.annotations.cap-add="SYS_ADMIN"
 
@@ -36,5 +36,7 @@ COPY LICENSE .
 
 RUN mkdir -p /workspace /outputs /config
 
+# Keep nested Buildah's build-context scratch data off the container root filesystem.
+VOLUME ["/var/tmp"]
 
 ENTRYPOINT ["python3", "-m", "src.rhdh_dynamic_plugin_factory"]

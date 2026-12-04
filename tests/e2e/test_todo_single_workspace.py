@@ -5,12 +5,17 @@ Runs the factory container with the todo fixture config and validates that
 both frontend and backend plugins are built successfully.
 """
 
+import json
+import tarfile
+
 import pytest
 
 from .conftest import (
     FIXTURES_DIR,
     ContainerResult,
     PluginBuildTests,
+    find_outputs_for_plugin,
+    get_output_tgz_files,
     parse_plugins_from_config,
 )
 
@@ -32,3 +37,17 @@ def expected_plugins() -> list[str]:
 @pytest.mark.e2e
 class TestTodoSingleWorkspace(PluginBuildTests):
     """Validate a full container run of the TODO single-workspace example."""
+
+    def test_frontend_archive_contains_nfs_entry(self, container_result: ContainerResult) -> None:
+        archives = find_outputs_for_plugin("plugins/todo", get_output_tgz_files(container_result.output_dir))
+        assert len(archives) == 1, f"Expected one TODO frontend archive, got {archives}"
+
+        with tarfile.open(archives[0], "r:gz") as archive:
+            names = set(archive.getnames())
+            assert "package/dist/remoteEntry.js" in names
+            assert not any("dist-scalprum" in name for name in names)
+
+            package_json = archive.extractfile("package/package.json")
+            assert package_json is not None
+            package = json.load(package_json)
+            assert package.get("backstage", {}).get("features")

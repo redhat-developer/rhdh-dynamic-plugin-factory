@@ -159,7 +159,9 @@ class SourceConfig:
         prompt_or_clean_directory(repo_path, clean, self.logger)
 
         try:
-            cmd = ["git", "clone", self.repo, str(repo_path)]
+            # Fetch commit history without historical file contents. Checkout
+            # then downloads only the files needed by the selected ref.
+            cmd = ["git", "clone", "--filter=blob:none", "--no-checkout", self.repo, str(repo_path)]
             returncode = run_command_with_streaming(cmd, logger, stderr_log_func=logger.info)
 
             if returncode != 0:
@@ -298,7 +300,9 @@ def clone_workspaces_with_worktrees(
         logger.info(f"[bold blue]\nCloning base repository: {repo_url}[/bold blue]")
         logger.info(f"  Destination: {clone_path}")
 
-        cmd = ["git", "clone", "--bare", repo_url, str(clone_path)]
+        # Keep one partial mirror for all workspaces in this repository.
+        # Worktree checkout fetches file contents for each selected ref.
+        cmd = ["git", "clone", "--bare", "--filter=blob:none", repo_url, str(clone_path)]
         returncode = run_command_with_streaming(cmd, logger, stderr_log_func=logger.info)
 
         if returncode != 0:

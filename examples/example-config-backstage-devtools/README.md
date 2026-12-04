@@ -44,7 +44,7 @@ podman run --rm -it \
   --device /dev/fuse \
   -v ./examples/example-config-backstage-devtools:/config:z \
   -v ./outputs:/outputs:z \
-  quay.io/rhdh-community/dynamic-plugins-factory:latest \
+  quay.io/rhdh-community/dynamic-plugins-factory:2.1
 ```
 
 Note: `workspace-path` is set to `.` in the `source.json` because the Backstage repository does not follow the backstage community plugins (BCP) repository structure where there are multiple yarn workspaces. Instead the plugins are stored in the main workspace, so root of the workspace is also the root of the repository in this example.
@@ -65,7 +65,7 @@ Or using CLI args instead of `source.json`:
 ```bash
 python -m src.rhdh_dynamic_plugin_factory \
   --source-repo https://github.com/backstage/backstage \
-  --source-ref 6b60bd75fd1d448a16c2c28dbb3e9a10c1e8a722 \
+  --source-ref v1.54.9 \
   --config-dir ./examples/example-config-backstage-devtools \
   --workspace-path . \
   --repo-path ./source \
@@ -86,10 +86,10 @@ After successful execution, you'll find these files in `./outputs`:
 
 ```bash
 outputs/
-├── backstage-plugin-devtools-X.Y.Z.tgz
-├── backstage-plugin-devtools-X.Y.Z.tgz.integrity
-├── backstage-plugin-devtools-backend-X.Y.Z.tgz
-└── backstage-plugin-devtools-backend-X.Y.Z.tgz.integrity
+├── backstage-plugin-devtools-dynamic-X.Y.Z.tgz
+├── backstage-plugin-devtools-dynamic-X.Y.Z.tgz.integrity
+├── backstage-plugin-devtools-backend-dynamic-X.Y.Z.tgz
+└── backstage-plugin-devtools-backend-dynamic-X.Y.Z.tgz.integrity
 ```
 
 Note: Version numbers may vary depending on the plugin versions in the source repository.
@@ -108,6 +108,6 @@ REGISTRY_INSECURE="false"
 
 ## Next Steps
 
-- Review the [TODO example](../example-config-todo/) for a simpler use case with custom scalprum-config
+- Review the [TODO example](../example-config-todo/) for a simpler frontend and backend workspace
 - Try the [Toolbox example](../example-config-toolbox/) to learn about patches and backend modules
 - Read the [main README](../../README.md) for more configuration options

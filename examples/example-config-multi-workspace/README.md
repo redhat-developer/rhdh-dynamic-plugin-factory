@@ -33,7 +33,7 @@ podman run --rm -it \
   -v ./examples/example-config-multi-workspace:/config:z \
   -v ./source:/source:z \
   -v ./outputs:/outputs:z \
-  quay.io/rhdh-community/dynamic-plugins-factory:latest
+  quay.io/rhdh-community/dynamic-plugins-factory:2.1
 ```
 
 Note: `--workspace-path`, `--source-repo`, and `--source-ref` cannot be used. Instead each workspace's `source.json` provides these values.

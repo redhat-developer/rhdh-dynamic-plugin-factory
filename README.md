@@ -129,7 +129,7 @@ podman pull quay.io/rhdh-community/dynamic-plugins-factory:latest
 
 ```bash
 # Or pull a specific RHDH version
-podman pull quay.io/rhdh-community/dynamic-plugins-factory:1.8
+podman pull quay.io/rhdh-community/dynamic-plugins-factory:2.1
 ```
 
 ### Container Requirements
@@ -150,7 +150,7 @@ podman run --rm -it \
   -v ./config:/config:z \
   -v ./source:/source:z \
   -v ./outputs:/outputs:z \
-  quay.io/rhdh-community/dynamic-plugins-factory:latest \
+  quay.io/rhdh-community/dynamic-plugins-factory:2.1 \
   --workspace-path <path-to-workspace>
 ```
 
@@ -162,7 +162,7 @@ podman run --rm -it \
   -v ./config:/config:z \
   -v ./source:/source:z \
   -v ./outputs:/outputs:z \
-  quay.io/rhdh-community/dynamic-plugins-factory:latest \
+  quay.io/rhdh-community/dynamic-plugins-factory:2.1 \
   --source-repo <repository-url> \
   --workspace-path <path-to-workspace>
 ```
@@ -225,12 +225,14 @@ Note: `source/` in this case refers to the default source code location if not p
 
 #### 1. `default.env` (Provided)
 
-The version of the `rhdh-cli` being used can be set via the `RHDH_CLI_VERSION`, and is set to `latest` by default. Override it in your `.env` file to change the version if you need to use an older cli.
+The factory pins `RHDH_CLI_VERSION=2.1.2` in `default.env` for the RHDH 2.1 release. Override it in your `.env` file if you need a different CLI version.
 
 ```bash
 # Tooling versions
-RHDH_CLI_VERSION="latest"
+RHDH_CLI_VERSION="2.1.2"
 ```
+
+For RHDH 2.1, frontend plugins must provide a New Frontend System entry point. The CLI packages their federation entry under `dist/remoteEntry.js` and records exported features in `backstage.features`. The older `--scalprum-config` option is no longer supported.
 
 #### 2. `config/source.json` (Required for remote repositories, unless using `--source-repo`)
 
@@ -239,7 +241,7 @@ Defines the source repository to clone:
 ```json
 {
   "repo": "https://github.com/backstage/community-plugins",
-  "repo-ref": "main",
+  "repo-ref": "30d41d076219242a62e7f997dc9190f7b5f21f60",
   "workspace-path": "workspaces/todo"
 }
 ```
@@ -301,7 +303,7 @@ podman run --rm -it \
   -v ~/.config/containers/auth.json:/auth.json:ro,z \
   -e REGISTRY_AUTH_FILE=/auth.json \
   -v ./config:/config:z \
-  quay.io/rhdh-community/dynamic-plugins-factory:latest \
+  quay.io/rhdh-community/dynamic-plugins-factory:2.1 \
   --workspace-path workspaces/todo \
   --push-images
 ```
@@ -319,7 +321,7 @@ podman run --rm -it \
   --device /dev/fuse \
   --env-file ./my-env-file.env \
   -v ./config:/config:z \
-  quay.io/rhdh-community/dynamic-plugins-factory:latest \
+  quay.io/rhdh-community/dynamic-plugins-factory:2.1 \
   --workspace-path workspaces/todo \
   --push-images
 ```
@@ -373,7 +375,7 @@ plugins/todo-backend:
 podman run --rm -it \
   --device /dev/fuse \
   -v ./config:/config:z \
-  quay.io/rhdh-community/dynamic-plugins-factory:latest \
+  quay.io/rhdh-community/dynamic-plugins-factory:2.1 \
   --workspace-path workspaces/todo \
   --generate-build-args
 ```
@@ -468,7 +470,7 @@ This minimal example builds the TODO plugins without saving the workspace or out
 podman run --rm -it \
   --device /dev/fuse \
   -v ./examples/example-config-todo:/config:z \
-  quay.io/rhdh-community/dynamic-plugins-factory:latest \
+  quay.io/rhdh-community/dynamic-plugins-factory:2.1 \
   --workspace-path workspaces/todo
 ```
 
@@ -482,9 +484,9 @@ You can skip `source.json` entirely by specifying the repository via CLI argumen
 podman run --rm -it \
   --device /dev/fuse \
   -v ./config:/config:z \
-  quay.io/rhdh-community/dynamic-plugins-factory:latest \
+  quay.io/rhdh-community/dynamic-plugins-factory:2.1 \
   --source-repo https://github.com/backstage/community-plugins \
-  --source-ref main \
+  --source-ref 30d41d076219242a62e7f997dc9190f7b5f21f60 \
   --workspace-path workspaces/todo
 ```
 
@@ -499,7 +501,7 @@ podman run --rm -it \
   --device /dev/fuse \
   -v ./config:/config:z \
   -v ./outputs:/outputs:z \
-  quay.io/rhdh-community/dynamic-plugins-factory:latest \
+  quay.io/rhdh-community/dynamic-plugins-factory:2.1 \
   --workspace-path workspaces/todo
 ```
 
@@ -524,7 +526,7 @@ Then run the factory with `--push-images`:
 podman run --rm -it \
   --device /dev/fuse \
   -v ./config:/config:z \
-  quay.io/rhdh-community/dynamic-plugins-factory:latest \
+  quay.io/rhdh-community/dynamic-plugins-factory:2.1 \
   --workspace-path workspaces/announcements \
   --push-images
 ```
@@ -547,7 +549,7 @@ podman run --rm -it \
   -v ./config:/config:z \
   -v /path/to/existing-source-code:/source:z \
   -v ./outputs:/outputs:z \
-  quay.io/rhdh-community/dynamic-plugins-factory:latest \
+  quay.io/rhdh-community/dynamic-plugins-factory:2.1 \
   --workspace-path path/to/workspace \
   --use-local
 ```
@@ -581,10 +583,10 @@ Create workspace subdirectories under your config directory:
 config/
 ├── .env                    # Shared env (e.g., registry credentials)
 ├── todo/
-│   ├── source.json         # {"repo": "https://github.com/backstage/community-plugins", "repo-ref": "main", "workspace-path": "workspaces/todo"}
+│   ├── source.json         # {"repo": "https://github.com/backstage/community-plugins", "repo-ref": "30d41d076219242a62e7f997dc9190f7b5f21f60", "workspace-path": "workspaces/todo"}
 │   └── plugins-list.yaml
 └── gitlab/
-    ├── source.json         # {"repo": "https://github.com/immobiliare/backstage-plugin-gitlab", "repo-ref": "main", "workspace-path": "."}
+    ├── source.json         # {"repo": "https://github.com/immobiliare/backstage-plugin-gitlab", "repo-ref": "v6.13.0", "workspace-path": "."}
     ├── plugins-list.yaml
     └── .env                # Optional workspace level environmental variable overrides
 ```
@@ -595,7 +597,7 @@ podman run --rm -it \
   -v ./config:/config:z \
   -v ./source:/source:z \
   -v ./outputs:/outputs:z \
-  quay.io/rhdh-community/dynamic-plugins-factory:latest
+  quay.io/rhdh-community/dynamic-plugins-factory:2.1
 ```
 
 The factory will process each workspace sequentially, creating worktrees under `/source/` and outputs under `/outputs/`.
@@ -645,16 +647,16 @@ NOTE: If the repository name (ex: plugin-name-dynamic) in the namespace specifie
 
 ## Examples
 
-The `examples` directory contains ready-to-use configuration examples demonstrating different use cases and features.
+The `examples` directory contains configuration examples for different use cases and features.
 
 | Example                | Description                                                   | Details                                                               |
 | ---------------------- | ------------------------------------------------------------- | --------------------------------------------------------------------- |
-| **TODO**               | Basic single-workspace with custom scalprum-config            | [View README](./examples/example-config-todo/README.md)               |
+| **TODO**               | Basic single-workspace with frontend and backend plugins      | [View README](./examples/example-config-todo/README.md)               |
 | **GitLab**             | Overlays for non Backstage Community Plugins workspace format | [View README](./examples/example-config-gitlab/README.md)             |
 | **Backstage DevTools** | DevTools plugins from the main Backstage repository           | [View README](./examples/example-config-backstage-devtools/README.md) |
 | **Toolbox**            | Toolbox plugins with patches and a backend module             | [View README](./examples/example-config-toolbox/README.md)            |
 | **Usage Statistics**   | Usage Statistics plugins from a third-party repository        | [View README](./examples/example-config-usage-statistics/README.md)   |
-| **Multi-Workspace**    | Multiple workspaces from different repos in a single run      | [View README](./examples/example-config-multi-workspace/README.md)    |
+| **Multi-Workspace**    | Multiple workspaces and refs from one repository in a run     | [View README](./examples/example-config-multi-workspace/README.md)    |
 
 ### Quick Example: TODO Workspace
 
@@ -664,7 +666,7 @@ Build the TODO plugin from Backstage community plugins using the example config:
 podman run --rm -it \
   --device /dev/fuse \
   -v ./examples/example-config-todo:/config:z \
-  quay.io/rhdh-community/dynamic-plugins-factory:latest \
+  quay.io/rhdh-community/dynamic-plugins-factory:2.1 \
   --workspace-path workspaces/todo \
   --no-push-images
 ```
@@ -675,15 +677,16 @@ Or build the same plugin using only CLI arguments (only a `plugins-list.yaml` in
 podman run --rm -it \
   --device /dev/fuse \
   -v ./examples/example-config-todo:/config:z \
-  quay.io/rhdh-community/dynamic-plugins-factory:latest \
+  quay.io/rhdh-community/dynamic-plugins-factory:2.1 \
   --source-repo https://github.com/backstage/community-plugins \
+  --source-ref 30d41d076219242a62e7f997dc9190f7b5f21f60 \
   --workspace-path workspaces/todo \
   --no-push-images
 ```
 
 This example includes:
 
-- Custom `scalprum-config.json` configuration
+- A frontend plugin exported with the Backstage New Frontend System
 - A source repository using the standard Backstage Community Plugins workspace format
 - Both frontend and backend plugins in the workspace
 
@@ -697,17 +700,7 @@ This section covers common issues encountered when building, publishing, and ins
 
 When dynamically installing frontend plugins, they may fail to load or display incorrectly in RHDH.
 
-To begin debugging, open your browser's developer console (F12) and check for loading errors. These errors are typically informative and indicate the root cause.
-
-**Example Error:**
-
-```text
-Plugin backstage-community.plugin-entity-feedback is not configured properly: PluginRoot.default not found, ignoring mountPoint: "entity.page.feedback/cards"
-```
-
-In most cases, the issue arise from missing or incorrect plugin configuration for the frontend wiring for the plugin.
-
-To fix this, ensure all required mount points, routes, and bindings are correctly defined. Refer to the [RHDH frontend wiring documentation](https://github.com/redhat-developer/rhdh/blob/main/docs/dynamic-plugins/frontend-plugin-wiring.md) for more details on how to do this.
+Check the browser developer console for loading errors. Then inspect the exported archive: a 2.1 frontend plugin should contain `dist/remoteEntry.js` and declare `backstage.features` in `package.json`. The plugin must register NFS extensions through an `/alpha` entry point. Use `app.extensions` to customize placement or visibility; the old `dynamicPlugins.frontend` mount-point configuration does not wire NFS extensions. See the [RHDH 2.1 NFS configuration guide](https://github.com/redhat-developer/rhdh/blob/release-2.1/docs/dynamic-plugins/migrating-config-to-new-frontend-system.md).
 
 ### Backend Module Not Loading (Missing Dependencies)
 
