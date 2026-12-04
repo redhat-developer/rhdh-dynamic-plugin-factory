@@ -18,7 +18,7 @@ RUN npm install -g corepack \
   --setopt=install_weak_deps=0 \
   --setopt=tsflags=nodocs \
   python3.12 git-core patch python3.12-pip make g++ zlib-devel \
-  brotli-devel openssl-devel buildah bash patch jq fuse-overlayfs \
+  brotli-devel openssl-devel buildah skopeo bash patch jq fuse-overlayfs \
   && microdnf clean all
 
 ENV PYTHON=/usr/bin/python3.12

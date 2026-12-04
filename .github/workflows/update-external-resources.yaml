@@ -28,6 +28,7 @@ jobs:
           METADATA_FILE: resources/metadata.json
         run: |
           echo "scripts_hash=$(jq -r '."export-util-script-hash"' "$METADATA_FILE")" >> "$GITHUB_OUTPUT"
+          echo "scripts_ref=$(jq -r '."export-util-script-ref" // "main"' "$METADATA_FILE")" >> "$GITHUB_OUTPUT"
           echo "rhdh_ref=$(jq -r '."rhdh-ref"' "$METADATA_FILE")" >> "$GITHUB_OUTPUT"
           echo "rhdh_hash=$(jq -r '."rhdh-hash"' "$METADATA_FILE")" >> "$GITHUB_OUTPUT"
 
@@ -51,13 +52,12 @@ jobs:
           fi
 
       - name: Sync export-utils scripts
-        # export-utils has no release branches; avoid bringing a newer CLI contract
-        # into a release-specific factory branch.
-        if: steps.metadata.outputs.rhdh_ref == 'main'
+        # Pin the export-utils branch independently from the RHDH yarn.lock ref.
         id: sync-scripts
         uses: ./.github/actions/sync-external-files
         with:
           repository: redhat-developer/rhdh-plugin-export-utils
+          ref: ${{ steps.metadata.outputs.scripts_ref }}
           current-hash: ${{ steps.metadata.outputs.scripts_hash }}
           files: |
             override-sources/override-sources.sh:scripts/override-sources.sh
