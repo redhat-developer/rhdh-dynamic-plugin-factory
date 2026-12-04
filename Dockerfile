@@ -1,4 +1,4 @@
-FROM registry.access.redhat.com/ubi9/nodejs-24-minimal:9.9-1795226960
+FROM registry.access.redhat.com/ubi10/nodejs-24-minimal:10.3-1796253090
 
 # Runtime requirements and usage documentation
 LABEL description="RHDH Dynamic Plugin Factory - Build and package Backstage plugins" \
@@ -17,16 +17,16 @@ RUN npm install -g corepack \
   && microdnf install -y --nodocs \
   --setopt=install_weak_deps=0 \
   --setopt=tsflags=nodocs \
-  python3.12 git-core patch python3.12-pip make g++ zlib-devel \
+  python3 git-core patch python3-pip make g++ zlib-devel \
   brotli-devel openssl-devel buildah skopeo bash patch jq fuse-overlayfs \
   && microdnf clean all
 
-ENV PYTHON=/usr/bin/python3.12
+ENV PYTHON=/usr/bin/python3
 
 COPY requirements.txt .
 
 # Install Python Dependencies
-RUN python3.12 -m pip install --no-cache-dir -r requirements.txt
+RUN python3 -m pip install --no-cache-dir -r requirements.txt
 
 COPY src/ ./src/
 COPY scripts/ ./scripts/
@@ -37,4 +37,4 @@ COPY LICENSE .
 RUN mkdir -p /workspace /outputs /config
 
 
-ENTRYPOINT ["python3.12", "-m", "src.rhdh_dynamic_plugin_factory"]
+ENTRYPOINT ["python3", "-m", "src.rhdh_dynamic_plugin_factory"]
