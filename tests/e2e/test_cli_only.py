@@ -5,7 +5,7 @@ Runs the factory container with source repo, ref, and workspace path provided
 entirely via CLI arguments.  No source.json or plugins-list.yaml is mounted;
 the factory auto-discovers plugins and computes build arguments.  Validates
 that the generated plugins-list.yaml matches expected output and that the
-single plugin is built successfully.
+TODO frontend and backend plugins are built successfully.
 """
 
 from pathlib import Path
@@ -38,9 +38,9 @@ def container_result(run_factory_container, cli_config_dir) -> ContainerResult:
             "--source-repo",
             "https://github.com/backstage/community-plugins",
             "--source-ref",
-            "ebc1e1a7a73915bdf7c1aac6350ebc00219afeb0",
+            "30d41d076219242a62e7f997dc9190f7b5f21f60",
             "--workspace-path",
-            "workspaces/scaffolder-relation-processor",
+            "workspaces/todo",
         ],
     )
 

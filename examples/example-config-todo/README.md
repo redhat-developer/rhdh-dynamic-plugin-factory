@@ -1,6 +1,6 @@
 # TODO Example Configuration
 
-This example demonstrates building the TODO plugin from the Backstage Community Plugins repository with a custom `scalprum-config.json` configuration.
+This example demonstrates building the TODO frontend and backend plugins from the Backstage Community Plugins repository for RHDH 2.1.
 
 ## Table of Contents
 
@@ -26,24 +26,20 @@ This example demonstrates building the TODO plugin from the Backstage Community 
 
 ## Overview
 
-This example builds both the frontend and backend TODO plugins from the Backstage Community Plugins repository. It includes a custom Scalprum configuration file to control the dynamic plugin export behavior.
+This example builds both the frontend and backend TODO plugins from the Backstage Community Plugins repository. The frontend export uses the Backstage New Frontend System.
 
 ## Example Config Directory Structure
 
 ```bash
 example-config-todo/
-├── plugins/
-│   └── todo/
-│       └── scalprum-config.json    # Custom Scalprum configuration to overlay
-├── plugins-list.yaml                # List of plugins to build
-└── source.json                      # Source repository configuration
+├── plugins-list.yaml  # List of plugins to build
+└── source.json        # Source repository configuration
 ```
 
 ### Configuration Files
 
 - **`source.json`**: Specifies the Backstage Community Plugins repository and git reference to clone from. The `repo-ref` field is optional; when omitted, the repository's default branch is used. The `workspace-path` field can also be set here instead of using `--workspace-path`.
 - **`plugins-list.yaml`**: Lists the path to the TODO frontend and backend plugins to build with respect to the workspace path
-- **`plugins/todo/scalprum-config.json`**: Custom Scalprum configuration that will be overlaid on top of the plugin source directory
 
 ## Quick Start
 
@@ -56,10 +52,10 @@ podman run --rm -it \
   --device /dev/fuse \
   -v ./examples/example-config-todo:/config:z \
   -v ./outputs:/outputs:z \
-  quay.io/rhdh-community/dynamic-plugins-factory:latest \
+  quay.io/rhdh-community/dynamic-plugins-factory:2.1
 ```
 
-When `--source-ref` is omitted, the repository's default branch is used automatically.
+This example's `source.json` pins a tested Community Plugins commit. If you omit `repo-ref` from your own configuration, the factory uses the repository's default branch.
 
 ### Local Development
 
@@ -77,7 +73,7 @@ Or using CLI args instead of `source.json`:
 ```bash
 python -m src.rhdh_dynamic_plugin_factory \
   --source-repo https://github.com/backstage/community-plugins \
-  --source-ref main \
+  --source-ref 30d41d076219242a62e7f997dc9190f7b5f21f60 \
   --config-dir ./examples/example-config-todo \
   --repo-path ./source \
   --workspace-path workspaces/todo \
@@ -87,10 +83,9 @@ python -m src.rhdh_dynamic_plugin_factory \
 This will do the following:
 
 1. The factory clones the Backstage Community Plugins repository to `./source`
-2. The custom `scalprum-config.json` is overlaid on top of the plugin source directory
-3. Dependencies are installed in the TODO workspace
-4. Both frontend and backend plugins are exported and packaged using the RHDH CLI with the arguments defined in `./config/plugins-list.yaml` which in this case is no additional arguments
-5. Plugin tarballs and integrity files are created in `./outputs`
+2. Dependencies are installed in the TODO workspace
+3. Both frontend and backend plugins are exported and packaged using the RHDH CLI with no additional arguments in `plugins-list.yaml`
+4. Plugin tarballs and integrity files are created in `./outputs`
 
 ## Expected Output
 
@@ -98,10 +93,10 @@ After successful execution, you'll find these files in `./outputs`:
 
 ```bash
 outputs/
-├── backstage-community-plugin-todo-0.12.0.tgz
-├── backstage-community-plugin-todo-0.12.0.tgz.integrity
-├── backstage-community-plugin-todo-backend-0.13.0.tgz
-└── backstage-community-plugin-todo-backend-0.13.0.tgz.integrity
+├── backstage-community-plugin-todo-dynamic-X.Y.Z.tgz
+├── backstage-community-plugin-todo-dynamic-X.Y.Z.tgz.integrity
+├── backstage-community-plugin-todo-backend-dynamic-X.Y.Z.tgz
+└── backstage-community-plugin-todo-backend-dynamic-X.Y.Z.tgz.integrity
 ```
 
 Note: Version numbers may vary depending on the plugin versions in the source repository.
@@ -138,24 +133,13 @@ Create a `dynamic-plugins.override.yaml` file in the RHDH Local config directory
 includes:
   - dynamic-plugins.default.yaml
 plugins:
-  - package: oci://quay.io/{REGISTRY_NAMESPACE}/backstage-community-plugin-todo:0.12.0!backstage-community-plugin-todo
-    disabled: false
-    pluginConfig:
-      dynamicPlugins:
-        frontend:
-          backstage-community.plugin-todo:
-            mountPoints:
-              - mountPoint: entity.page.todo/cards
-                importName: EntityTodoContent
-            entityTabs:
-              - path: /todo
-                title: Todo
-                mountPoint: entity.page.todo
-  - package: oci://quay.io/{REGISTRY_NAMESPACE}/backstage-community-plugin-todo-backend:0.13.0!backstage-community-plugin-todo-backend 
-    disabled: false
+  - package: oci://quay.io/{REGISTRY_NAMESPACE}/backstage-community-plugin-todo:{TODO_VERSION}
+    enabled: true
+  - package: oci://quay.io/{REGISTRY_NAMESPACE}/backstage-community-plugin-todo-backend:{TODO_BACKEND_VERSION}
+    enabled: true
 ```
 
-Replace `{REGISTRY_NAMESPACE}` with your registry namespace.
+Replace `{REGISTRY_NAMESPACE}` and the version placeholders with the namespace and plugin versions used when publishing. Each image contains one plugin, so RHDH detects the plugin path from its OCI metadata. The TODO frontend registers its entity tab through its New Frontend System extension.
 
 **Note**: If you pushed to a private repository, make it public or configure Podman credentials.
 
@@ -194,5 +178,5 @@ podman compose down --volumes
 ## Next Steps
 
 - Try the [GitLab example](../example-config-gitlab/) to learn about overlays
-- Try the [AWS ECS example](../example-config-aws-ecs/) to learn about patches and embed packages
+- Try the [Toolbox example](../example-config-toolbox/) to learn about patches and backend modules
 - Read the [main README](../../README.md) for more configuration options

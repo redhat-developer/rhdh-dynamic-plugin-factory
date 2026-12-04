@@ -138,11 +138,6 @@ else
         if [[ "$(grep -e '"role" *: *"frontend-plugin' package.json)" != "" ]]
         then
             pluginType=frontend
-            optionalScalprumConfigFile="${workspaceOverlayFolder}/${pluginPath}/${INPUTS_SCALPRUM_CONFIG_FILE_NAME}"
-            if [ -f "${optionalScalprumConfigFile}" ]
-            then
-                args="$args --scalprum-config ${optionalScalprumConfigFile}"
-            fi
         else
             pluginType=backend
         fi

@@ -446,8 +446,8 @@ class TestPluginListConfigCreateDefault:
 
         assert plugins == {"plugins/todo": "", "plugins/todo-backend": ""}
 
-    def test_aws_ecs_workspace_structure(self, tmp_path):
-        """Test a workspace matching the AWS ECS plugins example (nested dirs)."""
+    def test_nested_frontend_backend_workspace_structure(self, tmp_path):
+        """Test discovery of frontend and backend plugins in nested directories."""
         _make_plugin_dir(
             tmp_path,
             "plugins/ecs/frontend",

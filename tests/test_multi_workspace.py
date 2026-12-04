@@ -392,6 +392,7 @@ class TestCloneWorkspacesWithWorktrees:
             worktree_cmds = [c for c in cmds if "worktree" in c]
 
             assert len(clone_cmds) == 1
+            assert clone_cmds[0][2:4] == ["--bare", "--filter=blob:none"]
             assert len(worktree_cmds) == 2
 
     def test_raises_if_repo_path_not_set(self, tmp_path):
@@ -756,7 +757,7 @@ class TestApplyPatchesAndOverlaysIntegration:
 
         overlay_dir = config_dir / "plugins" / "todo" / "overlay"
         overlay_dir.mkdir(parents=True)
-        (overlay_dir / "scalprum-config.json").write_text('{"overlay": true}\n')
+        (overlay_dir / "custom-config.json").write_text('{"overlay": true}\n')
 
         config = PluginFactoryConfig(
             rhdh_cli_version="1.7.2",
@@ -772,7 +773,7 @@ class TestApplyPatchesAndOverlaysIntegration:
         )
 
         workspace_dir = base_repo / "todo" / "workspaces" / "todo"
-        assert (workspace_dir / "plugins" / "todo" / "scalprum-config.json").read_text() == '{"overlay": true}\n'
+        assert (workspace_dir / "plugins" / "todo" / "custom-config.json").read_text() == '{"overlay": true}\n'
 
     def test_workspace_path_dot_applies_both_at_same_dir(self, tmp_path, monkeypatch):
         """When workspace_path is '.', patches and overlays target the same directory."""

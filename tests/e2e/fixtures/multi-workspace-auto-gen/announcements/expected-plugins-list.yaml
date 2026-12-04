@@ -1,0 +1,3 @@
+plugins/announcements:
+plugins/announcements-backend: --embed-package @backstage/plugin-notifications-node --shared-package !@backstage/plugin-notifications-node
+plugins/search-backend-module-announcements: --embed-package @backstage-community/plugin-announcements-common --embed-package @backstage-community/plugin-announcements-node

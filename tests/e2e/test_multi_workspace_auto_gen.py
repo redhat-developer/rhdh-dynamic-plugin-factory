@@ -1,7 +1,7 @@
 """
 E2E tests for the multi-workspace build-arg auto-generation flow.
 
-Runs the factory container with two workspaces (aws-ecs and backstage), each
+Runs the factory container with two workspaces (todo and announcements), each
 containing a bare plugins-list.yaml (plugin paths only, no build arguments)
 and ``--generate-build-args`` so the factory computes embed/shared/suppress
 flags via dependency analysis.  Validates that the resulting plugins-list.yaml
@@ -49,7 +49,7 @@ def container_result(run_factory_container, config_dir) -> ContainerResult:
 class TestMultiWorkspaceAutoGen(MultiWorkspaceBuildTests):
     """Validate build-arg generation and build output across workspaces."""
 
-    WORKSPACES = ["aws-ecs", "backstage"]
+    WORKSPACES = ["todo", "announcements"]
 
     def test_generated_build_args_match_expected(
         self,

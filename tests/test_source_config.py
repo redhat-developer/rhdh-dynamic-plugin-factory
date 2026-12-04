@@ -221,7 +221,8 @@ class TestSourceConfigCloneToPath:
             clone_call = mock_run.call_args_list[0]
             assert clone_call[0][0][0] == "git"
             assert clone_call[0][0][1] == "clone"
-            assert "https://github.com/testowner/testrepo" in clone_call[0][0][2]
+            assert clone_call[0][0][2:4] == ["--filter=blob:none", "--no-checkout"]
+            assert "https://github.com/testowner/testrepo" in clone_call[0][0]
 
             # Verify checkout command
             checkout_call = mock_run.call_args_list[1]
@@ -257,6 +258,8 @@ class TestSourceConfigCloneToPath:
             assert clone_call[0][0] == [
                 "git",
                 "clone",
+                "--filter=blob:none",
+                "--no-checkout",
                 "https://github.com/testowner/testrepo",
                 str(repo_path),
             ]
@@ -487,6 +490,8 @@ class TestSourceConfigCloneToPathClean:
             assert clone_call[0][0] == [
                 "git",
                 "clone",
+                "--filter=blob:none",
+                "--no-checkout",
                 "https://github.com/testowner/testrepo",
                 str(repo_path),
             ]

@@ -44,7 +44,7 @@ podman run --rm -it \
   --device /dev/fuse \
   -v ./examples/example-config-usage-statistics:/config:z \
   -v ./outputs:/outputs:z \
-  quay.io/rhdh-community/dynamic-plugins-factory:latest \
+  quay.io/rhdh-community/dynamic-plugins-factory:2.1 \
 ```
 
 Note: `workspace-path` is set to `.` in the `source.json` because this repository does not follow the backstage community plugins (BCP) repository structure where there are multiple yarn workspaces. Instead the plugins are stored in the main workspace, so root of the workspace is also the root of the repository in this example.
@@ -108,7 +108,7 @@ REGISTRY_INSECURE="false"
 
 ## Next Steps
 
-- Review the [TODO example](../example-config-todo/) for a use case with custom scalprum-config
+- Review the [TODO example](../example-config-todo/) for a basic frontend and backend workspace
 - Try the [Toolbox example](../example-config-toolbox/) to learn about patches and backend modules
 - Try the [GitLab example](../example-config-gitlab/) to learn about overlays
 - Read the [main README](../../README.md) for more configuration options

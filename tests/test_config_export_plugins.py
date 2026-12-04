@@ -71,13 +71,12 @@ class TestExportPlugins:
 
                             env = mock_run_cmd.call_args[1]["env"]
 
-                            assert env["INPUTS_SCALPRUM_CONFIG_FILE_NAME"] == "scalprum-config.json"
                             assert env["INPUTS_SOURCE_OVERLAY_FOLDER_NAME"] == "overlay"
                             assert env["INPUTS_SOURCE_PATCH_FILE_NAME"] == "patch"
                             assert env["INPUTS_APP_CONFIG_FILE_NAME"] == "app-config.dynamic.yaml"
                             assert env["INPUTS_CLI_PACKAGE"] == "@red-hat-developer-hub/cli"
+                            assert env["INPUTS_CLI_VERSION"] == config.rhdh_cli_version
                             assert env["INPUTS_PUSH_CONTAINER_IMAGE"] == "false"
-                            assert env["INPUTS_JANUS_CLI_VERSION"] == "1.7.2"
                             assert env["INPUTS_IMAGE_REPOSITORY_PREFIX"] == "quay.io/test-namespace"
                             assert env["INPUTS_CONTAINER_BUILD_TOOL"] == "buildah"
                             assert str((tmp_path / "output").absolute()) in env["INPUTS_DESTINATION"]

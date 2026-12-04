@@ -579,14 +579,13 @@ class PluginFactoryConfig:
         env["INPUTS_DESTINATION"] = output_dir
         env.update(
             {
-                "INPUTS_SCALPRUM_CONFIG_FILE_NAME": "scalprum-config.json",
                 "INPUTS_SOURCE_OVERLAY_FOLDER_NAME": "overlay",
                 "INPUTS_SOURCE_PATCH_FILE_NAME": "patch",
                 "INPUTS_APP_CONFIG_FILE_NAME": "app-config.dynamic.yaml",
                 "INPUTS_PLUGINS_FILE": os.path.abspath(plugins_list_file),
                 "INPUTS_CLI_PACKAGE": "@red-hat-developer-hub/cli",
                 "INPUTS_PUSH_CONTAINER_IMAGE": "true" if self.push_images else "false",
-                "INPUTS_JANUS_CLI_VERSION": self.rhdh_cli_version,
+                "INPUTS_CLI_VERSION": self.rhdh_cli_version,
                 "INPUTS_IMAGE_REPOSITORY_PREFIX": f"{self.registry_url or 'localhost'}/{self.registry_namespace or 'default'}",
                 "INPUTS_DESTINATION": os.path.abspath(output_dir),
                 "INPUTS_CONTAINER_BUILD_TOOL": "buildah",

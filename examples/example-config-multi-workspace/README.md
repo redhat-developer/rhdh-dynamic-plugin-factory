@@ -1,6 +1,6 @@
 # Multi-Workspace Example
 
-This directory contains various example plugins to export in multi-workspace mode, where multiple workspaces are built in a single run.
+This example exports TODO and Announcements from two workspaces in the Backstage Community Plugins repository in a single run.
 
 ## Directory Structure
 
@@ -9,9 +9,9 @@ example-config-multi-workspace/
 ├── todo/                       # Workspace: TODO plugins from community-plugins
 │   ├── source.json             # repo, repo-ref, workspace-path for this workspace
 │   └── plugins-list.yaml       # Plugins to build from the TODO workspace
-└── aws-ecs/                    # Workspace: AWS ECS plugins
+└── announcements/              # Workspace: Announcements plugins
     ├── source.json             # repo, repo-ref, workspace-path for this workspace
-    └── plugins-list.yaml       # Plugins to build from the AWS ECS workspace
+    └── plugins-list.yaml       # Plugins to build from the Announcements workspace
 ```
 
 Each subdirectory containing a `source.json` file is treated as an independent workspace. Directories without `source.json` are ignored.
@@ -33,7 +33,7 @@ podman run --rm -it \
   -v ./examples/example-config-multi-workspace:/config:z \
   -v ./source:/source:z \
   -v ./outputs:/outputs:z \
-  quay.io/rhdh-community/dynamic-plugins-factory:latest
+  quay.io/rhdh-community/dynamic-plugins-factory:2.1
 ```
 
 Note: `--workspace-path`, `--source-repo`, and `--source-ref` cannot be used. Instead each workspace's `source.json` provides these values.
@@ -49,16 +49,15 @@ python src/rhdh_dynamic_plugin_factory \
 
 ## Source Repository Structure
 
-When cloning the remote repositories into the directory defined by `--repo-path`, it will be partitioned into separate git worktrees for each workspace alongside a `.clones` repository containing a bare clone of the source repositories of each workspace.
+The factory clones Community Plugins once under `.clones` and creates a worktree for each configured workspace and source ref.
 
 ```bash
 source/
 ├── .clones/
-│   ├── backstage-plugins-for-aws
-│   ├── community-plugins
+│   └── community-plugins/
 ├── todo/
 │   └── ...
-└── aws-ecs/
+└── announcements/
     └── ...
 ```
 
@@ -72,9 +71,9 @@ outputs/
 │   ├── backstage-community-plugin-todo-dynamic-X.Y.Z.tgz
 │   ├── backstage-community-plugin-todo-backend-dynamic-X.Y.Z.tgz
 │   └── ...
-└── aws-ecs/
-    ├── aws-ecs-plugin-frontend-dynamic-X.Y.Z.tgz
-    ├── aws-ecs-plugin-backend-dynamic-X.Y.Z.tgz
+└── announcements/
+    ├── backstage-community-plugin-announcements-dynamic-X.Y.Z.tgz
+    ├── backstage-community-plugin-announcements-backend-dynamic-X.Y.Z.tgz
     └── ...
 ```
 
@@ -89,7 +88,7 @@ example-config-multi-workspace/
 │   ├── .env                    # Optional: overrides for todo workspace
 │   ├── source.json
 │   └── plugins-list.yaml
-└── aws-ecs/
+└── announcements/
     ├── source.json
     └── plugins-list.yaml
 ```

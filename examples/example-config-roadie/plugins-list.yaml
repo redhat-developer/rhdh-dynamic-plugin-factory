@@ -1,0 +1,3 @@
+plugins/backend/backstage-plugin-argo-cd-backend:
+plugins/frontend/backstage-plugin-argo-cd:
+plugins/scaffolder-actions/scaffolder-backend-argocd: --embed-package @roadiehq/backstage-plugin-argo-cd-backend

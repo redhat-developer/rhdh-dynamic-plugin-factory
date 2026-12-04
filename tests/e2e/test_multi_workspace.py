@@ -1,9 +1,8 @@
 """
 E2E tests for the multi-workspace example.
 
-Runs the factory container with a config containing two workspaces (todo and
-aws-ecs) and validates that patches, overlays, and per-workspace outputs all
-work correctly.
+Runs the factory container with two RHDH 2.1-compatible workspaces (todo and
+Announcements) from the same source repository and validates per-workspace outputs.
 """
 
 from pathlib import Path
@@ -34,4 +33,4 @@ def config_dir() -> Path:
 class TestMultiWorkspace(MultiWorkspaceBuildTests):
     """Validate a full container run of the multi-workspace example."""
 
-    WORKSPACES = ["todo", "aws-ecs"]
+    WORKSPACES = ["todo", "announcements"]

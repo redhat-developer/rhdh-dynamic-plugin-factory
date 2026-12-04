@@ -78,7 +78,7 @@ podman run --rm -it \
   --device /dev/fuse \
   -v ./examples/example-config-toolbox:/config:z \
   -v ./outputs:/outputs:z \
-  quay.io/rhdh-community/dynamic-plugins-factory:latest \
+  quay.io/rhdh-community/dynamic-plugins-factory:2.1 \
 ```
 
 Note: `workspace-path` is set to `.` in `source.json` because this repository does not follow the backstage community plugins (BCP) repository structure where there are multiple yarn workspaces. Instead the plugins are stored in the main workspace, so root of the workspace is also the root of the repository in this example.
@@ -145,7 +145,6 @@ REGISTRY_INSECURE="false"
 
 ## Next Steps
 
-- Try the [AWS ECS example](../example-config-aws-ecs/) to learn about embed packages
 - Try the [GitLab example](../example-config-gitlab/) to learn about overlays
 - Review the [TODO example](../example-config-todo/) for a simpler use case
 - Read the [main README](../../README.md) for more configuration options
