@@ -1,0 +1,14 @@
+apiVersion: backstage.io/v1alpha1
+kind: Component
+metadata:
+  name: rhdh-dynamic-plugin-factory
+  title: RHDH Dynamic Plugin Factory
+  description: Packages Backstage plugins as dynamic plugins for Red Hat Developer Hub.
+  annotations:
+    github.com/project-slug: redhat-developer/rhdh-dynamic-plugin-factory
+    backstage.io/source-location: url:https://github.com/redhat-developer/rhdh-dynamic-plugin-factory/
+spec:
+  type: build-tooling
+  lifecycle: production
+  owner: group:default/rhdh-plugin-team
+  system: rhdh-plugin-delivery
