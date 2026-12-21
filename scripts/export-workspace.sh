@@ -38,9 +38,9 @@ fi
 INPUTS_CLI_CALLER=${INPUTS_CLI_CALLER:-"npx --yes ${INPUTS_CLI_PACKAGE}@${INPUTS_CLI_VERSION}"}
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-# shellcheck source=scripts/pack-dist-dynamic.sh
+# shellcheck source=export-dynamic/pack-dist-dynamic.sh
 source "${SCRIPT_DIR}/pack-dist-dynamic.sh"
-# shellcheck source=scripts/validate-plugin-payload.sh
+# shellcheck source=export-dynamic/validate-plugin-payload.sh
 source "${SCRIPT_DIR}/validate-plugin-payload.sh"
 
 # Check local installation first, then fall back to npx --yes (requires network)
@@ -138,6 +138,11 @@ else
         if [[ "$(grep -e '"role" *: *"frontend-plugin' package.json)" != "" ]]
         then
             pluginType=frontend
+            optionalScalprumConfigFile="${workspaceOverlayFolder}/${pluginPath}/${INPUTS_SCALPRUM_CONFIG_FILE_NAME}"
+            if [ -f "${optionalScalprumConfigFile}" ]
+            then
+                args="$args --scalprum-config ${optionalScalprumConfigFile}"
+            fi
         else
             pluginType=backend
         fi
